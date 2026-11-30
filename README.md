@@ -34,7 +34,7 @@ omarchy plugin enable smartalb.opencode
 Either way, restart the shell once so the QML is picked up:
 
 ```
-omarchy-restart-shell
+omarchy restart shell
 ```
 
 ## Removal
@@ -98,7 +98,10 @@ the panel needs it.
   plugin's own state: the model remembered per project, and the models you
   starred in the picker.
 - `${XDG_CACHE_HOME:-~/.cache}/omarchy/smartalb.opencode/` -- the cached
-  model list fetched from opencode.
+  model list fetched from opencode. Catalogs are limited to 2,000 models
+  both when they are fetched and when this cache is read. A cache that
+  exceeds the limit or fails validation is not displayed; use the panel's
+  refresh action to rebuild it from opencode.
 - `~/.config/omarchy/shell.json` -- gets the widget's entry under
   `bar.layout`, added by `omarchy plugin enable` / `--enable` and removed
   again by `omarchy plugin remove`.

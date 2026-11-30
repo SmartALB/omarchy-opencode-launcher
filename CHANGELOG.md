@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.3 -- 2026-11-30
+
+Dynamic text in the panel and model picker is now rendered explicitly as
+plain text, so project names, paths and subprocess errors cannot be interpreted
+as QML rich-text markup.
+
+Cached model catalogs now enforce the same 2,000-model limit as live results.
+An invalid or oversized cache is rejected instead of being passed to the UI.
+Regression and mutation coverage protects both the inclusive 2,000-model
+boundary and the plain-text rendering rule.
+
 ## 1.1.2 -- 2026-10-16
 
 Launched sessions now use OpenCode's `--standalone` flag, giving each window a

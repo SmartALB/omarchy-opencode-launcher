@@ -620,6 +620,7 @@ Item {
       }
 
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         visible: sheet.statusText !== ""
         text: sheet.statusText
@@ -637,6 +638,7 @@ Item {
       // damit der Hinweis erscheint, wenn er zutrifft: bei leerer oder
       // fehlerhafter Liste ebenso wie bei einer Sucheingabe ohne Treffer.
       Text {
+        textFormat: Text.PlainText
         width: parent.width
         visible: !sheet.loading && sheet.errorCode === "" && sheet.shown.length === 0
         text: "You can also type a full model id (provider/model) and press Enter."
@@ -699,6 +701,7 @@ Item {
         // modelData.provider ist fuer diese Zeile gar nicht gesetzt (siehe
         // buildGroupedRows()), modelData.favourites entscheidet.
         Text {
+          textFormat: Text.PlainText
           visible: row.isHeader
           anchors.left: parent.left
           anchors.right: parent.right
@@ -732,6 +735,7 @@ Item {
         // filtert weiterhin gegen die volle ID, unabhaengig davon, was hier
         // angezeigt wird.
         Text {
+          textFormat: Text.PlainText
           visible: !row.isHeader
           anchors.left: parent.left
           anchors.right: starButton.left
@@ -809,6 +813,7 @@ Item {
       opacity: sheet.busy ? 0.6 : 1.0
 
       Text {
+        textFormat: Text.PlainText
         anchors.centerIn: parent
         text: "Use opencode's own default"
         color: sheet.fg

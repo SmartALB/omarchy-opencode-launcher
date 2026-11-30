@@ -181,6 +181,17 @@ test_mehr_als_2000_ids_werden_gekappt() {
   out="$("$MODELS" list --json)"
   assert_eq "$(printf '%s' "$out" | jq -r '.models | length')" "2000"
   assert_eq "$(printf '%s' "$out" | jq -r '.capped')" "true"
+
+  # Der gekappte Katalog mit exakt MAX_MODELS wurde gerade vom Skript
+  # selbst gespeichert. Der naechste Aufruf muss ihn als gueltigen Cache
+  # wieder ausliefern; damit ist auch die inklusive Grenze (<= statt <)
+  # verhaltensmaessig festgeschrieben.
+  out="$("$MODELS" list --json)"
+  assert_eq "$(stub_calls opencode)" "1"
+  assert_eq "$(printf '%s' "$out" | jq -r '.source')" "cache"
+  assert_eq "$(printf '%s' "$out" | jq -r '.models | length')" "2000"
+  assert_eq "$(printf '%s' "$out" | jq -r '.capped')" "true"
+  assert_eq "$(printf '%s' "$out" | jq -r 'has("error")')" "false"
 }
 
 test_kaputte_zeilen_werden_verworfen_nicht_uebernommen() {
@@ -226,6 +237,15 @@ test_cache_mit_ungueltiger_modell_id_wird_abgelehnt() {
   out="$("$MODELS" list --json)"
   assert_eq "$(printf '%s' "$out" | jq -r '.error')" "cache-invalid"
   assert_not_contains "$out" '"id":"constructor"'
+}
+
+test_cache_mit_mehr_als_2000_modellen_wird_abgelehnt() {
+  mkdir -p "$(dirname "$(cachefile)")"
+  jq -nc '{capped:true,models:[range(0;2001)|{id:("p/m"+tostring)}]}' \
+    > "$(cachefile)"
+  out="$("$MODELS" list --json)"
+  assert_eq "$(printf '%s' "$out" | jq -r '.error')" "cache-invalid"
+  assert_eq "$(printf '%s' "$out" | jq -r '.models | length')" "0"
 }
 
 test_cache_id_mit_zeilenumbruch_wird_nicht_in_zwei_ids_umgedeutet() {

@@ -43,8 +43,8 @@ more than three tags is rejected outright.
 No privilege escalation of any kind: `install` and `uninstall` touch
 nothing outside `$HOME`, require no elevated rights, and refuse to run as
 root -- there is no `--system` mode. `~/.config/opencode/opencode.json` is
-never written to by this plugin; the chosen model is passed on as a
-`-m provider/model` flag when `opencode` starts.
+never written to by this plugin; the chosen model is passed in process-local
+`OPENCODE_CONFIG_CONTENT` when `opencode` starts.
 
 **Dependencies:** `omarchy-shell`, `opencode`, `jq`. `sqlite3` is optional
 -- without it only the list of recently opened projects is missing,

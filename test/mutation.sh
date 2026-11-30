@@ -3,7 +3,7 @@
 # bestimmtes Ergebnis -- und protokolliert MIT WELCHEM TEST und MIT WELCHER
 # MELDUNG, nicht nur, dass irgendetwas passiert ist.
 #
-# LAUFZEIT: mehrere Minuten (14 Proben, mehrere davon fuehren die volle
+# LAUFZEIT: mehrere Minuten (mehrere Proben fuehren die volle
 # Suite bis zu zweimal aus; eine Probe wartet bewusst 30s auf den Ablauf
 # einer Frist, bevor sie feststellt, dass rechtzeitig abgebrochen wurde).
 # Ein scheinbar haengender Lauf ist normal, kein Fehler.
@@ -414,6 +414,12 @@ probe "printf %q entfernt" bin/omarchy-opencode-launch \
 # der urspruengliche sed aus dem Brief matcht diese Zeile nicht mehr.
 probe "timeout entfernt (jetzt mit -k 5)" bin/omarchy-opencode-models \
   's/"\$BIN_TIMEOUT" -k 5 "\$TIMEOUT" //'
+
+probe "Cache-Kardinalitaetsgrenze entfernt" bin/omarchy-opencode-models \
+  's/ and length <= \$max//'
+
+probe "Cache-Kardinalitaetsgrenze exklusiv statt inklusiv" bin/omarchy-opencode-models \
+  's/length <= \$max/length < \$max/'
 
 probe "Symlink-Pruefung entfernt" bin/omarchy-opencode-store \
   's/\[ ! -L "\$STATE" \]/true/g'

@@ -4,6 +4,23 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$DIR/lib/harness.sh"
 ROOT="$DIR/.."
 
+qml_files_with_unsafe_text() {
+  local file
+  while IFS= read -r -d '' file; do
+    # -z erlaubt mehrzeilige Deklarationen, -P einen negativen Lookahead.
+    # Nach der oeffnenden Klammer darf -- Kommentare und Leerraum
+    # ausgenommen -- nur eine optionale id stehen, dann MUSS textFormat
+    # folgen. So kann weder dieselbe Zeichenfolge in einem Kommentar/String
+    # noch eine Eigenschaft eines Kind-Elements den Schutz vortaeuschen.
+    # Die possessiven *+ sind wichtig: grep darf nicht einen Teil des
+    # Leerraums zurueckgeben, nur damit der Lookahead an einer falschen
+    # Position doch noch gelingt.
+    if grep -zPq '(?xms)^[\t ]*Text(?:\s+|//[^\n]*(?:\n|\z)|/\*.*?\*/)*+\{(?:\s+|//[^\n]*(?:\n|\z)|/\*.*?\*/)*+(?!(?:id\s*:\s*[A-Za-z_]\w*\s*;?(?:\s+|//[^\n]*(?:\n|\z)|/\*.*?\*/)*+)?textFormat\s*:\s*Text\.PlainText\b)' "$file"; then
+      printf '%s\n' "$file"
+    fi
+  done
+}
+
 test_kein_prozessstart_ausserhalb_der_helfer() {
   # Jede Zuweisung an "command" muss durch runner, runnerOut oder runnerErr
   # gehen -- egal ob als statische QML-Eigenschaft ("command:") oder als
@@ -134,6 +151,82 @@ test_mausrad_ist_unbelegt() {
   # refreshAll() }" in Panel.qml eingefuegt -> faellt jetzt durch.
   bad="$(grep -nE 'onWheel|WheelHandler' "$ROOT"/*.qml || true)"
   assert_eq "$bad" ""
+}
+
+test_alle_qml_texte_sind_plaintext() {
+  # QML Text verwendet standardmaessig AutoText. Projektname, Pfad,
+  # Providername und Fehlerausgaben stammen aus Config, SQLite oder
+  # Unterprozessen und duerfen deshalb nie als Rich Text interpretiert
+  # werden. Rekursiv suchen, damit eine spaetere Komponente in einem
+  # Unterverzeichnis nicht unbemerkt aus dem Schutz faellt.
+  local bad
+  bad="$(find "$ROOT" \
+    \( -path "$ROOT/.git" -o -name node_modules \) -prune -o \
+    -type f -name '*.qml' -print0 | qml_files_with_unsafe_text)"
+  assert_eq "$bad" ""
+}
+
+test_plaintext_pruefung_erkennt_alternative_formatierungen() {
+  # Die Schutzregel darf nicht von der derzeitigen Formatierung "Text {"
+  # auf einer eigenen Zeile abhaengen. Diese drei gueltigen Varianten
+  # muessen als unsicher erkannt werden; der vierte, geschuetzte Block und
+  # TextMetrics duerfen keinen zusaetzlichen Treffer erzeugen.
+  local newline="$SANDBOX/newline.qml"
+  local line_comment="$SANDBOX/line-comment.qml"
+  local inline="$SANDBOX/inline.qml"
+  local deceptive_comment="$SANDBOX/deceptive-comment.qml"
+  local block_comment="$SANDBOX/block-comment.qml"
+  local safe="$SANDBOX/safe.qml"
+  local safe_with_id="$SANDBOX/safe-with-id.qml"
+  local bad expected
+
+  cat > "$newline" <<'EOF'
+Text
+{
+  text: externalValue
+}
+EOF
+  cat > "$line_comment" <<'EOF'
+Text { // dynamic label
+  text: externalValue
+}
+EOF
+  cat > "$inline" <<'EOF'
+Text { text: externalValue }
+EOF
+  cat > "$deceptive_comment" <<'EOF'
+Text {
+  // textFormat: Text.PlainText muss hier noch ergaenzt werden
+  text: externalValue
+}
+EOF
+  cat > "$block_comment" <<'EOF'
+Text /* dynamic label */ {
+  text: externalValue
+}
+EOF
+  cat > "$safe" <<'EOF'
+Text {
+  textFormat: Text.PlainText
+  text: externalValue
+}
+EOF
+  cat > "$safe_with_id" <<'EOF'
+Text /* dynamic label */ {
+  // Dieser Kommentar darf die Erkennung nicht stoeren.
+  id: label
+  textFormat: Text.PlainText
+  text: externalValue
+}
+TextMetrics { text: externalValue }
+EOF
+
+  bad="$(printf '%s\0' \
+    "$newline" "$line_comment" "$inline" "$deceptive_comment" \
+    "$block_comment" "$safe" "$safe_with_id" | qml_files_with_unsafe_text)"
+  expected="$(printf '%s\n' \
+    "$newline" "$line_comment" "$inline" "$deceptive_comment" "$block_comment")"
+  assert_eq "$bad" "$expected"
 }
 
 test_panel_version_entspricht_dem_manifest() {

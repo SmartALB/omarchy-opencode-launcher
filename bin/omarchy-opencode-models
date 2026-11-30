@@ -91,9 +91,9 @@ serve_cache() {  # serve_cache <stale>; gibt validierten Cache aus, oder 1 wenn 
   # Form wird akzeptiert; besonders wichtig sind echte Modellobjekte mit
   # syntaktisch gueltigen IDs. provider/label/starred werden anschliessend
   # ohnehin neu erzeugt, damit Sterne immer aus dem aktuellen Store kommen.
-  if ! printf '%s' "$data" | "$BIN_JQ" -e '
+  if ! printf '%s' "$data" | "$BIN_JQ" -e --argjson max "$MAX_MODELS" '
       type == "object"
-      and (.models | type == "array" and length > 0)
+      and (.models | type == "array" and length > 0 and length <= $max)
       and (.models | all(type == "object" and (.id | type == "string")))
       and ((.capped // false) | type == "boolean")
     ' >/dev/null 2>&1; then

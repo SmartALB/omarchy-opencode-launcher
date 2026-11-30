@@ -15,7 +15,7 @@ Panel {
   // Zweite Kopie dessen, was manifest.json sagt -- QML kann das Manifest
   // nicht lesen (Omarchys PluginRegistry ist eine Instanz, kein Singleton).
   // test_panel_version_entspricht_dem_manifest haelt beide zusammen.
-  readonly property string pluginVersion: "1.1.2"
+  readonly property string pluginVersion: "1.1.3"
 
   // Quality (Fix Runde 1): sechs Stellen lasen bisher "root.bar.fontFamily"
   // direkt -- "bar" wird erst in Loader.onLoaded eingesetzt, der ERSTE
@@ -619,6 +619,7 @@ Panel {
 
     Text {
       id: countLabel
+      textFormat: Text.PlainText
       visible: root.barLabelMode === "Running count"
       anchors.verticalCenter: parent.verticalCenter
       text: String(root.runningWindowCount)
@@ -752,6 +753,7 @@ Panel {
           }
 
           Text {
+            textFormat: Text.PlainText
             width: panelColumn.width
             visible: root.loadError !== ""
             text: root.loadError
@@ -761,6 +763,7 @@ Panel {
             wrapMode: Text.WordWrap
           }
           Text {
+            textFormat: Text.PlainText
             width: panelColumn.width
             visible: root.launchError !== ""
             text: root.launchError
@@ -770,6 +773,7 @@ Panel {
             wrapMode: Text.WordWrap
           }
           Text {
+            textFormat: Text.PlainText
             width: panelColumn.width
             visible: root.confirmHint !== ""
             text: root.confirmHint
@@ -780,6 +784,7 @@ Panel {
             wrapMode: Text.WordWrap
           }
           Text {
+            textFormat: Text.PlainText
             width: panelColumn.width
             visible: root.listCapped
             text: "List capped at 200 projects"
@@ -793,6 +798,7 @@ Panel {
           // Ueberschrift -- keine Erklaerung und kein Hinweis, wo
           // angeheftete Projekte ueberhaupt eingetragen werden.
           Text {
+            textFormat: Text.PlainText
             width: panelColumn.width
             visible: root.loadError === "" && root.projects.length === 0 && !projectsProc.running
             // C7: die Datei zu NENNEN half niemandem, der nicht weiss, was
@@ -909,6 +915,7 @@ Panel {
 
                   Text {
                     id: rowMarker
+                    textFormat: Text.PlainText
                     text: modelData.running ? "\u25CF  " : "\u25CB  "
                     color: root.barForeground
                     font.family: root.fontFam
@@ -932,6 +939,7 @@ Panel {
                   }
 
                   Text {
+                    textFormat: Text.PlainText
                     width: rowLine.width - rowMarker.width
                     text: (modelData.name !== modelData.displayPath ? modelData.name : rowLine.fittedPath)
                     color: root.barForeground
@@ -977,6 +985,7 @@ Panel {
 
                 Text {
                   id: chipText
+                  textFormat: Text.PlainText
                   anchors.centerIn: parent
                   text: (modelData.modelLabel
                           ? modelData.modelLabel + (modelData.modelKnown === false ? " (?)" : "")
@@ -1044,6 +1053,7 @@ Panel {
 
             Text {
               id: footerKeys
+              textFormat: Text.PlainText
               anchors.left: parent.left
               anchors.verticalCenter: parent.verticalCenter
               width: parent.width - footerVersion.width - Style.space(8)
@@ -1066,6 +1076,7 @@ Panel {
             // manifest.json gehalten.
             Text {
               id: footerVersion
+              textFormat: Text.PlainText
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
               text: "v" + root.pluginVersion
