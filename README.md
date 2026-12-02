@@ -250,6 +250,13 @@ a whole series of tests that passed while proving nothing about the
 behaviour they were meant to guard; the probes exist to catch that
 mechanically instead of by review.
 
+## Support & Zaps
+
+If you find this project useful, sats and Nostr zaps are always appreciated:
+
+- **Lightning / BIP-353:** `₿kiwiappeal50@phoenixwallet.me`
+- **Nostr:** [`npub1lg7fsn24xm47yx7yr7xl2wgwjw2wcn06daxtverq068dtgwkd98sf6ge63`](https://njump.me/npub1lg7fsn24xm47yx7yr7xl2wgwjw2wcn06daxtverq068dtgwkd98sf6ge63)
+
 ## License
 
 MIT -- see [LICENSE](LICENSE).
