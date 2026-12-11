@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 // Modell-Picker. Kennt keine Prozesse: er meldet die Auswahl nach oben und
@@ -40,7 +41,7 @@ Item {
   property bool busy: false
   property string filter: ""
   property int cursor: 0
-  property color fg: Color.foreground
+  property color fg: Commons.Color.foreground
   property string fontFam: Style.font.family
   // G7 (Gruppierung nach Anbieter): das Panel setzt diese Eigenschaft beim
   // Oeffnen auf das fuer das aktuelle Projekt gemerkte Modell (leer, wenn
@@ -516,7 +517,7 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: Style.cornerRadius
-    color: Color.popups.background
+    color: Commons.Color.popups.background
   }
 
   MouseArea {
